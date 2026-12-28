@@ -32,15 +32,7 @@ const ITEMS = [
   ["soil.jpg", "toprak.webp", 1600, 74, null],
   ["table.jpg", "sofra.webp", 1600, 74, null],
   ["salim_dark_raven.jpg", "kuzgun.webp", 1300, 78, null],
-].map(([file, out, w, q, mode, frame]) => ({ file: path.join(SRC, file), out, w, q, mode, frame }));
-
-/**
- * mode söz dizimi: "W:H[@gravity]"  →  "16:9", "3:4@north", "1:1@center"
- *   gravity yoksa "north": yüz kadrajlarında baş yukarıda kalır.
- * frame: hareketli kaynaklar (GIF) için kare indeksi ya da aralığı.
- *   0  → ilk kare (donmuş an) · "0-27" → aralık (hareketli webp için).
- *   Yoksa kaynak olduğu gibi okunur (JPG/WebP).
- */
+].map(([file, out, w, q, mode]) => ({ file: path.join(SRC, file), out, w, q, mode }));
 
 function has(name) {
   try {
@@ -64,15 +56,12 @@ for (const { file, out, w, q, mode } of ITEMS) {
     console.warn(`⚠ kaynak yok: ${file} (atlandı)`);
     continue;
   }
-  // GIF karesi / aralığı: yolun kendisine köşeli parantezle eklenir (IM söz dizimi)
-  const src = frame === undefined ? file : `${file}[${frame}]`;
-  const args = [src];
+  const args = [file];
   if (mode) {
-    const [ratio, gravity = "north"] = mode.split("@");
-    const [rw, rh] = ratio.split(":").map(Number);
+    const [rw, rh] = mode.split(":").map(Number);
     const h = Math.round((w * rh) / rw);
-    // önce hedefi doldur, sonra gravity yönünden kırp — kadraj BİLİNÇLİ, object-cover'a bırakılmaz
-    args.push("-resize", `${w}x${h}^`, "-gravity", gravity, "-extent", `${w}x${h}`);
+    // önce hedefi doldur, sonra yukarıdan kırp (yüz kadrajda kalır)
+    args.push("-resize", `${w}x${h}^`, "-gravity", "north", "-extent", `${w}x${h}`);
   } else {
     args.push("-resize", `${w}x`);
   }
@@ -86,11 +75,6 @@ for (const { file, out, w, q, mode } of ITEMS) {
 const grain = path.join(GR_OUT, "grain.png");
 try {
   execFileSync("convert", [
-    // plasma:fractal deterministik DEGIL: her çalışmada başka bayt üretir ve
-    // commit'li grain.png'i "değişmiş" gösterir (negatif testte kanıtlandı:
-    // iki çalışmada md5 farklı, -seed ile birebir aynı). Sabit tohum = yeniden
-    // üretilebilir varlık.
-    "-seed", "20260922",
     "-size", "256x256", "plasma:fractal", "-colorspace", "Gray",
     "-level", "30%,70%,70%", "-blur", "0x0.4",
     "-alpha", "set", "-channel", "Alpha", "-evaluate", "Multiply", "0.14", "+channel",

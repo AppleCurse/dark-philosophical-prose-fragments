@@ -28,19 +28,7 @@ export type Site = {
 };
 
 /** Görsel tarifi: `src` = `src/assets/opt` içindeki dosya adı (App.tsx resolve eder). */
-export type ImageRef = {
-  src: string;
-  alt: string;
-  w: number;
-  h: number;
-  /**
-   * Bilinçli kadraj: `object-position`. Kutu oranı kaynaktan farklıysa kırpım
-   * OLACAK; soru nerede olacağı. Varsayılan `object-center` yüzü/özneyi bilen
-   * biri tarafından seçilmemiş demektir (docs/AUDIT.md §2.7/2). Değerler her
-   * görsel tek tek açılıp bakılarak verildi (docs/DENETIM.md §I).
-   */
-  pos?: string;
-};
+export type ImageRef = { src: string; alt: string; w: number; h: number };
 
 export type DuelRow = { devil: string; me: string };
 
@@ -57,7 +45,6 @@ export type LineRole =
 /** t: metin · as: tipografik rol */
 export type Line = { t: string; as?: LineRole };
 
-/** Canlı video kaydı (paralel hattaki "canlı kanıt" monitörleri). */
 export type VideoRef = {
   src: string;
   poster: string;
@@ -93,6 +80,13 @@ export type Chapter = {
   copy?: string;
 };
 
+export type ManifestState = {
+  label: string;
+  sub: string;
+  tag: string;
+  tone: string;
+};
+
 export type Vesika = {
   no: string;
   slug: string;
@@ -102,10 +96,18 @@ export type Vesika = {
   carving: { left: string[]; right: string[]; caption: string };
   portrait: ImageRef;
   codaImage: ImageRef;
-  /** üç hal şeridi: BEYAZ · SİYAH · KIRMIZI */
-  states: { label: string; sub: string; tag: string; tone: string }[];
+  states: ManifestState[];
   /** divit ile yazılan imza satırları */
   ink: { raw: [string, string]; clean: [string, string]; principle: string };
+  /** ilk giriş karşılama metni (Giriş / Mühür) */
+  intro: {
+    label: string;
+    opening: string;
+    lines: Line[];
+    closing: string;
+    verdict: string;
+    copy: string;
+  };
   /** kanıt klasörü: dört ek */
   exhibits: { tag: string; label: string; img: ImageRef }[];
   chapters: Chapter[];
@@ -113,12 +115,11 @@ export type Vesika = {
   footer: { name: string; tagline: string; quote: string };
 };
 
-const image = (name: string, w: number, h: number, alt: string, pos?: string): ImageRef => ({
+const image = (name: string, w: number, h: number, alt: string): ImageRef => ({
   src: `./assets/opt/${name}`,
   alt,
   w,
   h,
-  pos,
 });
 
 export const site: Site = {
@@ -151,7 +152,6 @@ export const vesika: Vesika = {
     1000,
     1500,
     `${"Salim Gümüş"} — tahtta, koyu kızıl kadife kaftanı ve kırmızı kanatlarıyla. Vesika 01 kapak karesi`,
-    "50% 22%",
   ),
   codaImage: image("kirmizi-kivilcim.webp", 1400, 932, "Kıvılcımlar ve kızıl kanatlar — Salim Gümüş"),
   states: [
@@ -165,26 +165,52 @@ export const vesika: Vesika = {
     clean: ["Tecrübem şüphe uyandırır,", "yorgunluğum cevap vermez."],
     principle: "“Ben iyi ya da kötü olan değilim. Gerekli olanım.”",
   },
+  intro: {
+    label: "Giriş · Mühür",
+    opening: "“Şeytan sizi yoldan çıkarırken, ben o yolların çıkışını değiştirmekle meşguldüm.”",
+    lines: [
+      {
+        t: "Şeytana pabucunu ters giydirenlerle hepimiz karşılaştık. Peki ya pabucunu giymeyi bile unutturup onu kaçıranla karşılaştınız mı?",
+        as: "lead",
+      },
+      { t: "**Salim Gümüş.**", as: "strong" },
+      {
+        t: "Şeytanın günaha davet edemediği, günah defterine adını yazamadığı, hatta kendisine not aldıracak bir fırsat bile bulamadığı adam.",
+      },
+      { t: "İlk hamleyi yapmaz; çünkü oyun zaten onun varlığıyla başlamıştır." },
+      { t: "Oyun başlamadan kazanır. Çünkü satrancı değil, tahtayı icat edendir." },
+      { t: "Kuralları delmez. Onları öyle yazar ki kimse ne zaman hüküm giydiğini anlayamaz." },
+      { t: "Kutsal yolda yürümez; yürüdüğü yol kutsal sayılır." },
+      { t: "Tanrılar ona dua etmez… **Not alır.**", as: "strong" },
+      { t: "Şeytan pazarlık yapmaz; çünkü imzayı atacak kalemi bile kalmamıştır." },
+      {
+        t: "Cehenneme düşmez; oraya yatırım yapar. O geldiğinde cehennemin sıcaklığı düşer. Çünkü ateş bile onun soğukkanlılığından utanır. Bir rivayete göre cehennemde çalışan herkes onun öğrencisidir.",
+      },
+    ],
+    closing: "“Ben sizi yoldan çıkarırken, o çoktan çıktığımız yolun rotasını değiştirmekle meşguldü.”",
+    verdict: "Sistem şeytandır; ona ruh veren adamsa Salim Gümüş'tür.",
+    copy: "Sistem şeytandır; ona ruh veren adamsa Salim Gümüş'tür.",
+  },
   exhibits: [
     {
       tag: "EK: 01",
-      label: "YANGIN",
-      img: image("ek-yangin.webp", 420, 617, "Kanıt 04: modern melek, ekrana bakan gözler — Salim Gümüş, Vesika 01", "50% 35%"),
+      label: "MASUMİYET",
+      img: image("ek-masumiyet.webp", 420, 571, "Kanıt 01: bulutlarda huzurlu melek — Salim Gümüş, Vesika 01"),
     },
     {
       tag: "EK: 02",
-      label: "ÇAKILIŞ",
-      img: image("ek-cakilis.webp", 420, 617, "Kanıt 03: alaycı tebessüm, dünyaya geçiş — Salim Gümüş, Vesika 01", "50% 30%"),
+      label: "KÖKEN",
+      img: image("ek-koken.webp", 420, 571, "Kanıt 02: gözlüğü takarken, uyanış — Salim Gümüş, Vesika 01"),
     },
     {
       tag: "EK: 03",
-      label: "KÖKEN",
-      img: image("ek-koken.webp", 420, 617, "Kanıt 02: gözlüğü takarken, uyanış — Salim Gümüş, Vesika 01", "50% 35%"),
+      label: "ÇAKILIŞ",
+      img: image("ek-cakilis.webp", 420, 571, "Kanıt 03: alaycı tebessüm, dünyaya geçiş — Salim Gümüş, Vesika 01"),
     },
     {
       tag: "EK: 04",
-      label: "MASUMİYET",
-      img: image("ek-masumiyet.webp", 420, 617, "Kanıt 01: bulutlarda huzurlu melek — Salim Gümüş, Vesika 01", "50% 30%"),
+      label: "YANGIN",
+      img: image("ek-yangin.webp", 420, 571, "Kanıt 04: modern melek, ekrana bakan gözler — Salim Gümüş, Vesika 01"),
     },
   ],
   chapters: [
@@ -208,13 +234,13 @@ export const vesika: Vesika = {
       },
       strike: "Şeytan hata yaptı.",
       big: "BEN PRENSİP.",
-      copy: "Ben Külkedisi’ni Sindirella’ya dönüştüren ayakkabının satıcısı değilim; o pabucu giymeyi unutturan adamım.",
+      copy: "Ben Külkedisi’ni Sinderella’ya dönüştüren ayakkabının satıcısı değilim; o pabucu giymeyi unutturan adamım.",
       lines: [
         {
           t: "Aslında Şeytan’ın bile aklına gelmeyecekleri akıl edebiliyorken, melek gibi davrandığım için kusura bakmayın.",
           as: "dropcap",
         },
-        { t: "Ben Külkedisi’ni Sindirella’ya dönüştüren ayakkabının *satıcısı* değilim.", as: "normal" },
+        { t: "Ben Külkedisi’ni Sinderella’ya dönüştüren ayakkabının *satıcısı* değilim.", as: "normal" },
         { t: "Sağ pabucu mu, sol pabucu mu diye düşünürken,", as: "dim" },
         { t: "ben o pabucu giymeyi unutturan adamım.", as: "right" },
       ],
@@ -234,7 +260,7 @@ export const vesika: Vesika = {
         { t: "Korkunun kaynağını ortadan kaldırırım.", as: "strong" },
       ],
       image: {
-        img: image("siyah-on.webp", 1400, 933, "Siyah devasa kanatlarıyla karanlığı kontrol eden dik duruş — Salim Gümüş, Vesika 01, Bölüm II", "50% 40%"),
+        img: image("siyah-on.webp", 1400, 933, "Siyah devasa kanatlarıyla karanlığı kontrol eden dik duruş — Salim Gümüş, Vesika 01, Bölüm II"),
         caption: "Hal: Siyah Kirlenmiş · Korkunun Kaynağı",
         quote: "“Korkunun kaynağını ortadan kaldırırım.”",
       },
@@ -246,6 +272,7 @@ export const vesika: Vesika = {
       id: "bolum-2b",
       num: "II · devam",
       title: "Toprak",
+      fullBleed: image("siyah-dikey.webp", 900, 857, "Karanlık kanatların gölgesinde topraktan yükseliş — Salim Gümüş, Vesika 01, Bölüm II.b"),
       video: {
         src: "./videos/video-cakilis.mp4",
         poster: "./videos/video-cakilis-poster.webp",
@@ -253,7 +280,6 @@ export const vesika: Vesika = {
         title: "ÇAKILIŞ · FIRTINA VE DÜŞÜŞ",
         caption: "“Ayağa kalkıp dik durursanız sizi yükseltir.”",
       },
-      fullBleed: image("siyah-dikey.webp", 900, 857, "Karanlık kanatların gölgesinde topraktan yükseliş — Salim Gümüş, Vesika 01, Bölüm II.b", "50% 40%"),
       lead: "Sizi çıkamayacağınız kadar derin bir mezara koyup üzerinize toprak atıyorlarsa sevinmelisiniz.",
       lines: [
         { t: "Çünkü o toprak ayağınızın altına girerse, sizi **yükseltecektir**.", as: "normal" },
@@ -271,14 +297,14 @@ export const vesika: Vesika = {
         { t: "Şeytan konuşmaz.", as: "normal" },
         { t: "Sana **sormayı** öğretir.", as: "dim" },
         { t: "Şüpheyi hediye eder.", as: "dim" },
-        { t: "Ben *”okunan”* kutsal metinler yerine, **”okuyan”** insanı seçiyorum.", as: "quote" },
+        { t: "Ben *“okunan”* kutsal metinler yerine, **“okuyan”** insanı seçiyorum.", as: "quote" },
         { t: "Şeytanla konuştum.", as: "normal" },
         { t: "O susuyordu.", as: "lead" },
         { t: "Çünkü cevap vermek Tanrı’ya aittir.", as: "dim" },
         { t: "O bana soru sormayı öğretti.", as: "strong" },
       ],
       image: {
-        img: image("siyah-profil.webp", 1400, 933, "Karanlıkta suskun ve sorgulayan profil silüeti, siyah kanatlar — Salim Gümüş, Vesika 01, Bölüm III", "50% 40%"),
+        img: image("siyah-profil.webp", 1400, 933, "Karanlıkta suskun ve sorgulayan profil silüeti, siyah kanatlar — Salim Gümüş, Vesika 01, Bölüm III"),
         caption: "Hal: Siyah Kirlenmiş · Şüphe & Sessizlik",
         quote: "“O susuyordu.”",
       },
@@ -296,7 +322,6 @@ export const vesika: Vesika = {
         1000,
         1500,
         "Koyu kızıl kadife kaftanı, tahtı ve devasa kırmızı kanatlarıyla masada oturan kudret — Salim Gümüş, Vesika 01, Bölüm IV",
-        "50% 28%",
       ),
       lines: [
         { t: "Kurallar onun için yazılmadı.", as: "normal" },
