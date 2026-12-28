@@ -99,6 +99,15 @@ export type Vesika = {
   states: ManifestState[];
   /** divit ile yazılan imza satırları */
   ink: { raw: [string, string]; clean: [string, string]; principle: string };
+  /** ilk giriş karşılama metni (Giriş / Mühür) */
+  intro: {
+    label: string;
+    opening: string;
+    lines: Line[];
+    closing: string;
+    verdict: string;
+    copy: string;
+  };
   /** kanıt klasörü: dört ek */
   exhibits: { tag: string; label: string; img: ImageRef }[];
   chapters: Chapter[];
@@ -155,6 +164,32 @@ export const vesika: Vesika = {
     /** reklam / önizleme / işbirliği hattında kullanılan temiz eşdeğer (docs/AUDIT.md §3.3) */
     clean: ["Tecrübem şüphe uyandırır,", "yorgunluğum cevap vermez."],
     principle: "“Ben iyi ya da kötü olan değilim. Gerekli olanım.”",
+  },
+  intro: {
+    label: "Giriş · Mühür",
+    opening: "“Şeytan sizi yoldan çıkarırken, ben o yolların çıkışını değiştirmekle meşguldüm.”",
+    lines: [
+      {
+        t: "Şeytana pabucunu ters giydirenlerle hepimiz karşılaştık. Peki ya pabucunu giymeyi bile unutturup onu kaçıranla karşılaştınız mı?",
+        as: "lead",
+      },
+      { t: "**Salim Gümüş.**", as: "strong" },
+      {
+        t: "Şeytanın günaha davet edemediği, günah defterine adını yazamadığı, hatta kendisine not aldıracak bir fırsat bile bulamadığı adam.",
+      },
+      { t: "İlk hamleyi yapmaz; çünkü oyun zaten onun varlığıyla başlamıştır." },
+      { t: "Oyun başlamadan kazanır. Çünkü satrancı değil, tahtayı icat edendir." },
+      { t: "Kuralları delmez. Onları öyle yazar ki kimse ne zaman hüküm giydiğini anlayamaz." },
+      { t: "Kutsal yolda yürümez; yürüdüğü yol kutsal sayılır." },
+      { t: "Tanrılar ona dua etmez… **Not alır.**", as: "strong" },
+      { t: "Şeytan pazarlık yapmaz; çünkü imzayı atacak kalemi bile kalmamıştır." },
+      {
+        t: "Cehenneme düşmez; oraya yatırım yapar. O geldiğinde cehennemin sıcaklığı düşer. Çünkü ateş bile onun soğukkanlılığından utanır. Bir rivayete göre cehennemde çalışan herkes onun öğrencisidir.",
+      },
+    ],
+    closing: "“Ben sizi yoldan çıkarırken, o çoktan çıktığımız yolun rotasını değiştirmekle meşguldü.”",
+    verdict: "Sistem şeytandır; ona ruh veren adamsa Salim Gümüş'tür.",
+    copy: "Sistem şeytandır; ona ruh veren adamsa Salim Gümüş'tür.",
   },
   exhibits: [
     {

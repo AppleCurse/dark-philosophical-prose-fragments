@@ -58,10 +58,52 @@ function setupCopyButtons() {
   });
 }
 
+/** Görünür olunca yüklenen videolar (data-lazy-video): poster kapak olarak kalır,
+ *  kullanıcı bölüme gelince data-src → src atanır ve oynatılır. reduced-motion veya
+ *  IntersectionObserver yoksa sırasıyla poster kalır / hemen yüklenir. */
+function setupLazyVideos() {
+  const reduce =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  const videos = Array.from(
+    document.querySelectorAll<HTMLVideoElement>("video[data-lazy-video]"),
+  );
+  if (videos.length === 0) return;
+  // Hareket hassasiyeti: otomatik oynatma yapılmaz, kapak (poster) yeterli.
+  if (reduce) return;
+
+  const load = (v: HTMLVideoElement) => {
+    const src = v.dataset.src;
+    if (!src || v.src) return;
+    v.src = src;
+    // Muted olduğu için play() izinle çalışır; reddedilirse sessizce geç.
+    v.play().catch(() => {});
+  };
+
+  if (!("IntersectionObserver" in window)) {
+    videos.forEach(load);
+    return;
+  }
+
+  const io = new IntersectionObserver(
+    (entries, obs) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          load(e.target as HTMLVideoElement);
+          obs.unobserve(e.target);
+        }
+      }
+    },
+    { rootMargin: "200px 0px", threshold: 0.1 },
+  );
+  videos.forEach((v) => io.observe(v));
+}
+
 const root = document.getElementById("root");
 const prerendered = Boolean(root && root.children.length > 0);
 
 setupCopyButtons();
+setupLazyVideos();
 
 if (prerendered) {
   mountIslands();

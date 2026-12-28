@@ -119,11 +119,15 @@ function DuelRow({ devil, me }: { devil: string; me: string }) {
     <div className="duel-row">
       <div className="py-6 pr-0 font-serif text-2xl italic text-silver-dim md:pr-10 md:text-right md:text-3xl">
         <span className="mr-3 font-display text-xl not-italic tracking-widest text-silver-dim/70">O</span>
+        {/* mr-3 görsel boşluğu verir; literal boşluk ise ekran okuyucu/metin çıkarımının
+            "Odüşürdü." yerine "O düşürdü." okumasını sağlar (bkz. geliştirme önerisi #4) */}
+        {" "}
         {devil}
       </div>
       <div className="duel-divider" aria-hidden="true" />
       <div className="pb-6 pl-0 font-serif text-2xl font-medium text-bone md:py-6 md:pl-10 md:text-3xl">
         <span className="mr-3 font-display text-xl font-bold tracking-widest text-bone">Ben</span>
+        {" "}
         {me}
       </div>
     </div>
@@ -249,14 +253,17 @@ function VideoPlate({
   return (
     <div className={`group relative mx-auto overflow-hidden rounded-[2px] border border-white/15 bg-[#0a0a0a] p-2 shadow-2xl transition-all duration-500 hover:border-white/35 ${className}`.trim()}>
       <div className={`relative ${ratio} overflow-hidden bg-black rounded-[1px]`}>
+        {/* Lazy: src yerine data-src; JS'siz / reduced-motion'da yalnızca poster (kapak)
+            görünür, tarayıcı videoyu indirmez. main.tsx'teki enhancer görünür olunca
+            data-src'i src'e atar ve oynatır (bkz. geliştirme önerisi #6). */}
         <video
-          src={video.src}
+          data-lazy-video
+          data-src={video.src}
           poster={video.poster}
-          autoPlay
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           className="h-full w-full object-cover object-center"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" aria-hidden="true" />
@@ -517,6 +524,49 @@ export default function App() {
       </header>
 
       <main id="icerik">
+        {/* ================= GİRİŞ / KARŞILAMA ================= */}
+        <section id="giris" aria-label="Giriş ve karşılama" className="relative px-6 py-24 md:py-32">
+          <div className="mx-auto max-w-3xl text-center">
+            <Reveal>
+              <div className="section-mark mb-6">{vesika.intro.label}</div>
+              <blockquote className="font-serif text-2xl italic leading-relaxed text-bone md:text-3xl">
+                {vesika.intro.opening}
+              </blockquote>
+            </Reveal>
+
+            <div className="mt-14 space-y-6 text-center font-serif text-lg leading-relaxed text-silver md:text-xl">
+              {vesika.intro.lines.map((line, i) => (
+                <Reveal key={i}>
+                  <p
+                    className={
+                      line.as === "strong"
+                        ? "text-xl font-medium text-bone md:text-2xl"
+                        : line.as === "lead"
+                          ? "text-xl text-silver md:text-2xl"
+                          : "text-silver/90"
+                    }
+                  >
+                    {renderInline(line.t)}
+                  </p>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal>
+              <blockquote className="mt-14 font-serif text-xl italic leading-relaxed text-silver-dim md:text-2xl">
+                {vesika.intro.closing}
+              </blockquote>
+              <p className="mt-8 font-display text-xl font-bold tracking-[0.08em] text-bone md:text-2xl">
+                {vesika.intro.verdict}
+              </p>
+              <div className="mt-8">
+                <CopyQuote text={vesika.intro.copy} />
+              </div>
+            </Reveal>
+          </div>
+          <Ornament />
+        </section>
+
         {/* ================= I — BEN VE ŞEYTAN ================= */}
         <section id={c1.id} aria-labelledby={`${c1.id}-baslik`} className="relative px-6 py-28 md:py-36">
           <div className="mx-auto max-w-4xl">
